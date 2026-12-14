@@ -24,6 +24,9 @@ public struct SquatCounter: Sendable {
     public private(set) var repetitions = 0
     public private(set) var events: [RepEvent] = []
     public var minimumConfidence = 0.55
+    // Thresholds mantidos: dataset real CC0 sustenta 155/105.
+    // Modelo de fase treinado em dados sintéticos não é embarcado sem validação M0.
+    public var experimentalPhaseModelEnabled = false
     public var standingAngle = 155.0
     public var bottomAngle = 105.0
     public var minimumPhaseDuration: TimeInterval = 0.18

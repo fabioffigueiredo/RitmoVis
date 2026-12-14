@@ -43,7 +43,12 @@ final class WorkoutFlowUITests: XCTestCase {
         let start = app.buttons["Iniciar treino"]
         XCTAssertTrue(app.buttons["Parar análise"].waitForExistence(timeout: 10))
         XCTAssertTrue(start.waitForExistence(timeout: 120), "A análise do clipe deve liberar Iniciar treino")
-        XCTAssertTrue(app.staticTexts["Replay"].exists, "O clipe deve produzir replay, não apenas encerrar a análise")
+        let replay = app.descendants(matching: .any)["replayCard"]
+        if !replay.waitForExistence(timeout: 10) {
+            app.swipeUp()
+        }
+        XCTAssertTrue(replay.waitForExistence(timeout: 10), "O clipe deve produzir replay, não apenas encerrar a análise")
+        XCTAssertFalse(app.descendants(matching: .any)["analysisError"].exists, "Análise com replay não deve exibir erro")
         start.tap()
         XCTAssertTrue(app.buttons["Parar treino"].waitForExistence(timeout: 10))
     }
