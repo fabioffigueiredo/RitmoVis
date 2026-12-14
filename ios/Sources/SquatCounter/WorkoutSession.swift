@@ -878,7 +878,34 @@ private final class InferenceWorker: @unchecked Sendable {
         }
         lock.lock(); activeReader = nil; lock.unlock()
         guard !isCancelled else { return }
-        finish(results, error: reader.status == .failed ? reader.error?.localizedDescription : nil)
+        finish(Self.adaptivelyRecounted(results), error: reader.status == .failed ? reader.error?.localizedDescription : nil)
+    }
+
+    /// Clipe importado: reconta em duas passagens com limiares adaptativos
+    /// aos percentis do próprio vídeo. Live mantém limiares absolutos.
+    private static func adaptivelyRecounted(_ results: [TimedPose]) -> [TimedPose] {
+        let samples = results.map {
+            SquatSample(timestamp: $0.pts, kneeAngle: $0.frame.kneeAngle ?? 0, confidence: $0.frame.confidence)
+        }
+        guard let adaptive = AdaptiveClipCounter.analyze(samples: samples) else { return results }
+        var validIndex = -1
+        var eventIndex = 0
+        return results.map { result in
+            guard result.frame.confidence >= 0.55 else {
+                return TimedPose(pts: result.pts, frame: result.frame,
+                                 count: validIndex >= 0 ? adaptive.countsBySample[validIndex] : 0,
+                                 phase: result.phase, event: nil, metrics: result.metrics)
+            }
+            validIndex += 1
+            var event: RepEvent?
+            if eventIndex < adaptive.events.count,
+               abs(adaptive.events[eventIndex].timestamp - result.pts) < 0.001 {
+                event = adaptive.events[eventIndex]; eventIndex += 1
+            }
+            return TimedPose(pts: result.pts, frame: result.frame,
+                             count: adaptive.countsBySample[validIndex],
+                             phase: result.phase, event: event, metrics: result.metrics)
+        }
     }
 
     private func finish(_ results: [TimedPose], error: String?) {

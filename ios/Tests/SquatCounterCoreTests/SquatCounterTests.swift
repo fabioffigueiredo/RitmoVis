@@ -58,3 +58,26 @@ final class SquatCounterTests: XCTestCase {
         XCTAssertEqual(counter.repetitions, 0)
     }
 }
+
+final class AdaptiveClipCounterTests: XCTestCase {
+    private func samples(_ angles: [Double], dt: Double = 0.1) -> [SquatSample] {
+        angles.enumerated().map { SquatSample(timestamp: Double($0.offset) * dt, kneeAngle: $0.element, confidence: 0.9) }
+    }
+    func testCountsCompressedAmplitudeThatAbsoluteMisses() {
+        // Amplitude frontal comprimida: em pé ~136°, fundo ~78° (nunca 155°).
+        let cycle = [136.0, 130, 118, 100, 84, 78, 84, 100, 118, 130, 136, 136]
+        let result = AdaptiveClipCounter.analyze(samples: samples(cycle + cycle + cycle))
+        XCTAssertEqual(result?.repetitions, 3)
+    }
+    func testCountsFullAmplitude() {
+        let cycle = [175.0, 160, 135, 110, 92, 88, 95, 120, 150, 170, 175, 175]
+        let result = AdaptiveClipCounter.analyze(samples: samples(cycle + cycle))
+        XCTAssertEqual(result?.repetitions, 2)
+    }
+    func testRejectsFlatSignal() {
+        XCTAssertNil(AdaptiveClipCounter.analyze(samples: samples(Array(repeating: 170.0, count: 40))))
+    }
+    func testRejectsTooFewSamples() {
+        XCTAssertNil(AdaptiveClipCounter.analyze(samples: samples([170, 100, 170])))
+    }
+}
