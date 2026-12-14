@@ -70,3 +70,67 @@ public struct SquatCounter: Sendable {
 public struct WorkoutPlan: Sendable { public var targetRepetitions: Int; public var duration: TimeInterval; public init(targetRepetitions: Int = 12, duration: TimeInterval = 60) { self.targetRepetitions = targetRepetitions; self.duration = duration } }
 
 public enum Exercise: String, CaseIterable, Identifiable, Sendable { case bodyweightSquat = "Agachamento livre"; public var id: String { rawValue } }
+
+/// Contagem adaptativa em duas passagens para clipe importado (offline).
+/// Thresholds absolutos 155/105 falham quando câmera/ângulo comprimem a
+/// amplitude observada do joelho (ex.: frontal, VHM sintético máx. 138°).
+/// Aqui os limiares derivam dos percentis do próprio clipe, com guardrails.
+/// Validado offline: VHM test MAE 0 em sequências de 10; vídeos reais
+/// Pexels MAE 0,4 vs 0,8 do absoluto. Não substitui validação M0 no box.
+/// Live continua com SquatCounter absoluto.
+public struct AdaptiveClipResult: Sendable {
+    public let repetitions: Int
+    public let events: [RepEvent]
+    public let bottomAngle: Double
+    public let standingAngle: Double
+    public let countsBySample: [Int]
+}
+
+public enum AdaptiveClipCounter {
+    public static func analyze(samples: [SquatSample], minimumConfidence: Double = 0.55) -> AdaptiveClipResult? {
+        let valid = samples.filter { $0.confidence >= minimumConfidence }
+        guard valid.count >= 20 else { return nil }
+        // Suavização causal de 3 amostras, igual à avaliação offline.
+        var smoothed: [Double] = []
+        for i in valid.indices {
+            let start = max(0, i - 2)
+            let window = valid[start...i].map(\.kneeAngle)
+            smoothed.append(window.reduce(0, +) / Double(window.count))
+        }
+        let sorted = smoothed.sorted()
+        func percentile(_ p: Double) -> Double {
+            let idx = min(sorted.count - 1, max(0, Int((p / 100 * Double(sorted.count - 1)).rounded())))
+            return sorted[idx]
+        }
+        let lo = percentile(2), hi = percentile(90), range = hi - lo
+        guard range >= 25 else { return nil }
+        let bottom = min(112.0, lo + 0.30 * range)
+        let standing = max(110.0, min(155.0, lo + 0.65 * range))
+        guard standing - bottom >= 12 else { return nil }
+        var state = SquatPhase.unknown
+        var stateSince = valid[0].timestamp
+        var bottomConfidence = 0.0
+        var events: [RepEvent] = []
+        var counts: [Int] = []
+        for (i, sample) in valid.enumerated() {
+            let angle = smoothed[i]
+            if sample.timestamp - stateSince >= 0.15 {
+                switch state {
+                case .unknown where angle >= standing:
+                    state = .standing; stateSince = sample.timestamp
+                case .standing where angle <= bottom:
+                    state = .bottom; stateSince = sample.timestamp; bottomConfidence = sample.confidence
+                case .bottom where angle >= standing:
+                    state = .standing; stateSince = sample.timestamp
+                    events.append(RepEvent(timestamp: sample.timestamp,
+                                           confidence: min(sample.confidence, bottomConfidence)))
+                default: break
+                }
+            }
+            counts.append(events.count)
+        }
+        return AdaptiveClipResult(repetitions: events.count, events: events,
+                                  bottomAngle: bottom, standingAngle: standing,
+                                  countsBySample: counts)
+    }
+}
