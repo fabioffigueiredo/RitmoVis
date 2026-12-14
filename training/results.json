@@ -1,0 +1,979 @@
+{
+  "seed": 42,
+  "phase_definition": "bottom flexion>=0.85; standing flexion<=0.15; else descending if cycle_phase<0.5 else ascending",
+  "features_note": "2D landmarks only + causal deltas; cycle_phase/flexion_signal/label/identity excluded",
+  "feature_names": [
+    "knee_mean",
+    "knee_min",
+    "knee_absdiff",
+    "hip_mean",
+    "trunk_tilt_2d",
+    "pelvis_drop_ratio",
+    "knee_forward_ratio",
+    "hip_back_ratio",
+    "knee_height_ratio",
+    "d_knee",
+    "d_pelvis",
+    "d_trunk",
+    "knee_mean_roll3"
+  ],
+  "vhm_squat": {
+    "frames": 20000,
+    "clips_by_split": {
+      "test": 60,
+      "train": 280,
+      "val": 60
+    },
+    "frames_by_split_phase": {
+      "test/ascending": 743,
+      "test/bottom": 755,
+      "test/descending": 749,
+      "test/standing": 753,
+      "train/ascending": 3469,
+      "train/bottom": 3562,
+      "train/descending": 3449,
+      "train/standing": 3520,
+      "val/ascending": 742,
+      "val/bottom": 760,
+      "val/descending": 742,
+      "val/standing": 756
+    },
+    "knee2d_by_phase": {
+      "ascending": {
+        "mean": 100.25,
+        "std": 12.58,
+        "min": 73.26,
+        "max": 127.51
+      },
+      "bottom": {
+        "mean": 77.5,
+        "std": 4.87,
+        "min": 66.72,
+        "max": 93.17
+      },
+      "descending": {
+        "mean": 100.27,
+        "std": 12.61,
+        "min": 72.65,
+        "max": 127.16
+      },
+      "standing": {
+        "mean": 129.67,
+        "std": 4.5,
+        "min": 117.06,
+        "max": 138.25
+      }
+    },
+    "knee2d_clip_min_max_test": {
+      "clip_min_mean": 74.99288069667803,
+      "clip_max_mean": 133.86341184670434,
+      "clip_max_overall_max": 138.21155432004474
+    }
+  },
+  "threshold_calibration_train": {
+    "macro_f1_train": 0.8909914160480583,
+    "bottom_deg": 85.0,
+    "standing_deg": 122.5
+  },
+  "training_augmentation": {
+    "landmark_noise_sigmas": [
+      0.005,
+      0.01
+    ],
+    "train_rows_clean": 14000,
+    "train_rows_augmented": 42000
+  },
+  "rf_feature_importance": {
+    "hip_mean": 0.1593742359550815,
+    "d_knee": 0.14426380054580706,
+    "trunk_tilt_2d": 0.1422678841521583,
+    "d_trunk": 0.13121144291170278,
+    "knee_mean": 0.09439736901375814,
+    "knee_mean_roll3": 0.08083697742229205,
+    "knee_height_ratio": 0.06532505312202702,
+    "hip_back_ratio": 0.060970274410800857,
+    "knee_min": 0.04482210665872456,
+    "d_pelvis": 0.03675561113115745,
+    "knee_forward_ratio": 0.02054371449540456,
+    "pelvis_drop_ratio": 0.012798995047375297,
+    "knee_absdiff": 0.006432535133710526
+  },
+  "phase_and_counting": {
+    "app_threshold_105_155": {
+      "val": {
+        "accuracy": 0.43133333333333335,
+        "macro_f1": 0.3472215560566067,
+        "per_phase_f1": {
+          "standing": 0.0,
+          "descending": 0.41117145073700545,
+          "bottom": 0.6168831168831169,
+          "ascending": 0.3608316566063045
+        },
+        "confusion_labels": [
+          "standing",
+          "descending",
+          "bottom",
+          "ascending"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            282,
+            0,
+            474
+          ],
+          [
+            0,
+            265,
+            471,
+            6
+          ],
+          [
+            0,
+            0,
+            760,
+            0
+          ],
+          [
+            0,
+            0,
+            473,
+            269
+          ]
+        ],
+        "counting_gt_1_cycle_per_clip": {
+          "bottom_episodes_circular": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          },
+          "state_machine_linear": {
+            "exact_1_rate": 0.0,
+            "mae_vs_1": 1.0,
+            "mean_count": 0.0,
+            "distribution": {
+              "0": 60
+            }
+          },
+          "bottom_episodes_debounced": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.43366666666666664,
+        "macro_f1": 0.3501613017865088,
+        "per_phase_f1": {
+          "standing": 0.0,
+          "descending": 0.4169230769230769,
+          "bottom": 0.6160750713994289,
+          "ascending": 0.36764705882352944
+        },
+        "confusion_labels": [
+          "standing",
+          "descending",
+          "bottom",
+          "ascending"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            280,
+            0,
+            473
+          ],
+          [
+            0,
+            271,
+            473,
+            5
+          ],
+          [
+            0,
+            0,
+            755,
+            0
+          ],
+          [
+            0,
+            0,
+            468,
+            275
+          ]
+        ],
+        "counting_gt_1_cycle_per_clip": {
+          "bottom_episodes_circular": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          },
+          "state_machine_linear": {
+            "exact_1_rate": 0.0,
+            "mae_vs_1": 1.0,
+            "mean_count": 0.0,
+            "distribution": {
+              "0": 60
+            }
+          },
+          "bottom_episodes_debounced": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          }
+        }
+      }
+    },
+    "calibrated_threshold": {
+      "val": {
+        "accuracy": 0.876,
+        "macro_f1": 0.8768078457704014,
+        "per_phase_f1": {
+          "standing": 0.9279891304347826,
+          "descending": 0.8630527817403709,
+          "bottom": 0.8490566037735849,
+          "ascending": 0.8671328671328671
+        },
+        "confusion_labels": [
+          "standing",
+          "descending",
+          "bottom",
+          "ascending"
+        ],
+        "confusion_matrix": [
+          [
+            683,
+            34,
+            0,
+            39
+          ],
+          [
+            18,
+            605,
+            109,
+            10
+          ],
+          [
+            0,
+            21,
+            720,
+            19
+          ],
+          [
+            15,
+            0,
+            107,
+            620
+          ]
+        ],
+        "counting_gt_1_cycle_per_clip": {
+          "bottom_episodes_circular": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          },
+          "state_machine_linear": {
+            "exact_1_rate": 0.15,
+            "mae_vs_1": 0.85,
+            "mean_count": 0.15,
+            "distribution": {
+              "0": 51,
+              "1": 9
+            }
+          },
+          "bottom_episodes_debounced": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.8786666666666667,
+        "macro_f1": 0.8796004922028908,
+        "per_phase_f1": {
+          "standing": 0.9342372881355933,
+          "descending": 0.8662420382165605,
+          "bottom": 0.8458781362007168,
+          "ascending": 0.8720445062586927
+        },
+        "confusion_labels": [
+          "standing",
+          "descending",
+          "bottom",
+          "ascending"
+        ],
+        "confusion_matrix": [
+          [
+            689,
+            30,
+            0,
+            34
+          ],
+          [
+            19,
+            612,
+            109,
+            9
+          ],
+          [
+            0,
+            22,
+            708,
+            25
+          ],
+          [
+            14,
+            0,
+            102,
+            627
+          ]
+        ],
+        "counting_gt_1_cycle_per_clip": {
+          "bottom_episodes_circular": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          },
+          "state_machine_linear": {
+            "exact_1_rate": 0.23333333333333334,
+            "mae_vs_1": 0.7666666666666667,
+            "mean_count": 0.23333333333333334,
+            "distribution": {
+              "0": 46,
+              "1": 14
+            }
+          },
+          "bottom_episodes_debounced": {
+            "exact_1_rate": 0.9833333333333333,
+            "mae_vs_1": 0.016666666666666666,
+            "mean_count": 0.9833333333333333,
+            "distribution": {
+              "0": 1,
+              "1": 59
+            }
+          }
+        }
+      }
+    },
+    "logistic_regression": {
+      "val": {
+        "accuracy": 0.9303333333333333,
+        "macro_f1": 0.9304026236821011,
+        "per_phase_f1": {
+          "standing": 0.9555408095554081,
+          "descending": 0.9284731774415406,
+          "bottom": 0.91629392971246,
+          "ascending": 0.921302578018996
+        },
+        "confusion_labels": [
+          "standing",
+          "descending",
+          "bottom",
+          "ascending"
+        ],
+        "confusion_matrix": [
+          [
+            720,
+            9,
+            0,
+            27
+          ],
+          [
+            20,
+            675,
+            44,
+            3
+          ],
+          [
+            0,
+            20,
+            717,
+            23
+          ],
+          [
+            11,
+            8,
+            44,
+            679
+          ]
+        ],
+        "counting_gt_1_cycle_per_clip": {
+          "bottom_episodes_circular": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          },
+          "state_machine_linear": {
+            "exact_1_rate": 0.23333333333333334,
+            "mae_vs_1": 0.7666666666666667,
+            "mean_count": 0.23333333333333334,
+            "distribution": {
+              "0": 46,
+              "1": 14
+            }
+          },
+          "bottom_episodes_debounced": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9303333333333333,
+        "macro_f1": 0.9303428492598138,
+        "per_phase_f1": {
+          "standing": 0.9583057577763071,
+          "descending": 0.9231815091774304,
+          "bottom": 0.9157556270096463,
+          "ascending": 0.9241285030758715
+        },
+        "confusion_labels": [
+          "standing",
+          "descending",
+          "bottom",
+          "ascending"
+        ],
+        "confusion_matrix": [
+          [
+            724,
+            11,
+            0,
+            18
+          ],
+          [
+            19,
+            679,
+            48,
+            3
+          ],
+          [
+            0,
+            20,
+            712,
+            23
+          ],
+          [
+            15,
+            12,
+            40,
+            676
+          ]
+        ],
+        "counting_gt_1_cycle_per_clip": {
+          "bottom_episodes_circular": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          },
+          "state_machine_linear": {
+            "exact_1_rate": 0.26666666666666666,
+            "mae_vs_1": 0.7333333333333333,
+            "mean_count": 0.26666666666666666,
+            "distribution": {
+              "0": 44,
+              "1": 16
+            }
+          },
+          "bottom_episodes_debounced": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          }
+        }
+      }
+    },
+    "logistic_regression_clean_only": {
+      "val": {
+        "accuracy": 0.958,
+        "macro_f1": 0.9580188634965574,
+        "per_phase_f1": {
+          "standing": 0.9707446808510638,
+          "descending": 0.9539918809201624,
+          "bottom": 0.9497060744611365,
+          "ascending": 0.9576328177538669
+        },
+        "confusion_labels": [
+          "standing",
+          "descending",
+          "bottom",
+          "ascending"
+        ],
+        "confusion_matrix": [
+          [
+            730,
+            12,
+            0,
+            14
+          ],
+          [
+            8,
+            705,
+            24,
+            5
+          ],
+          [
+            0,
+            19,
+            727,
+            14
+          ],
+          [
+            10,
+            0,
+            20,
+            712
+          ]
+        ],
+        "counting_gt_1_cycle_per_clip": {
+          "bottom_episodes_circular": {
+            "exact_1_rate": 0.9,
+            "mae_vs_1": 0.1,
+            "mean_count": 1.1,
+            "distribution": {
+              "1": 54,
+              "2": 6
+            }
+          },
+          "state_machine_linear": {
+            "exact_1_rate": 0.25,
+            "mae_vs_1": 0.75,
+            "mean_count": 0.25,
+            "distribution": {
+              "0": 45,
+              "1": 15
+            }
+          },
+          "bottom_episodes_debounced": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9603333333333334,
+        "macro_f1": 0.9603143455818145,
+        "per_phase_f1": {
+          "standing": 0.9749009247027741,
+          "descending": 0.9580514208389715,
+          "bottom": 0.9513157894736842,
+          "ascending": 0.956989247311828
+        },
+        "confusion_labels": [
+          "standing",
+          "descending",
+          "bottom",
+          "ascending"
+        ],
+        "confusion_matrix": [
+          [
+            738,
+            5,
+            0,
+            10
+          ],
+          [
+            11,
+            708,
+            23,
+            7
+          ],
+          [
+            0,
+            16,
+            723,
+            16
+          ],
+          [
+            12,
+            0,
+            19,
+            712
+          ]
+        ],
+        "counting_gt_1_cycle_per_clip": {
+          "bottom_episodes_circular": {
+            "exact_1_rate": 0.9333333333333333,
+            "mae_vs_1": 0.08333333333333333,
+            "mean_count": 1.0833333333333333,
+            "distribution": {
+              "1": 56,
+              "2": 3,
+              "3": 1
+            }
+          },
+          "state_machine_linear": {
+            "exact_1_rate": 0.26666666666666666,
+            "mae_vs_1": 0.7333333333333333,
+            "mean_count": 0.26666666666666666,
+            "distribution": {
+              "0": 44,
+              "1": 16
+            }
+          },
+          "bottom_episodes_debounced": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          }
+        }
+      }
+    },
+    "random_forest": {
+      "val": {
+        "accuracy": 0.9713333333333334,
+        "macro_f1": 0.9713261200145703,
+        "per_phase_f1": {
+          "standing": 0.9793471019320453,
+          "descending": 0.9661246612466124,
+          "bottom": 0.96875,
+          "ascending": 0.9710827168796234
+        },
+        "confusion_labels": [
+          "standing",
+          "descending",
+          "bottom",
+          "ascending"
+        ],
+        "confusion_matrix": [
+          [
+            735,
+            10,
+            0,
+            11
+          ],
+          [
+            5,
+            713,
+            18,
+            6
+          ],
+          [
+            0,
+            10,
+            744,
+            6
+          ],
+          [
+            5,
+            1,
+            14,
+            722
+          ]
+        ],
+        "counting_gt_1_cycle_per_clip": {
+          "bottom_episodes_circular": {
+            "exact_1_rate": 0.9833333333333333,
+            "mae_vs_1": 0.016666666666666666,
+            "mean_count": 1.0166666666666666,
+            "distribution": {
+              "1": 59,
+              "2": 1
+            }
+          },
+          "state_machine_linear": {
+            "exact_1_rate": 0.18333333333333332,
+            "mae_vs_1": 0.8166666666666667,
+            "mean_count": 0.18333333333333332,
+            "distribution": {
+              "0": 49,
+              "1": 11
+            }
+          },
+          "bottom_episodes_debounced": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.969,
+        "macro_f1": 0.9689781535276768,
+        "per_phase_f1": {
+          "standing": 0.978014656895403,
+          "descending": 0.9648648648648649,
+          "bottom": 0.9686274509803922,
+          "ascending": 0.964405641370047
+        },
+        "confusion_labels": [
+          "standing",
+          "descending",
+          "bottom",
+          "ascending"
+        ],
+        "confusion_matrix": [
+          [
+            734,
+            7,
+            0,
+            12
+          ],
+          [
+            6,
+            714,
+            20,
+            9
+          ],
+          [
+            0,
+            7,
+            741,
+            7
+          ],
+          [
+            8,
+            3,
+            14,
+            718
+          ]
+        ],
+        "counting_gt_1_cycle_per_clip": {
+          "bottom_episodes_circular": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          },
+          "state_machine_linear": {
+            "exact_1_rate": 0.25,
+            "mae_vs_1": 0.75,
+            "mean_count": 0.25,
+            "distribution": {
+              "0": 45,
+              "1": 15
+            }
+          },
+          "bottom_episodes_debounced": {
+            "exact_1_rate": 1.0,
+            "mae_vs_1": 0.0,
+            "mean_count": 1.0,
+            "distribution": {
+              "1": 60
+            }
+          }
+        }
+      }
+    }
+  },
+  "noise_robustness_test": {
+    "0.0": {
+      "logistic_regression": {
+        "macro_f1": 0.9303428492598138,
+        "bottom_episode_exact_rate": 1.0,
+        "bottom_episode_debounced_exact_rate": 1.0
+      },
+      "logistic_regression_clean_only": {
+        "macro_f1": 0.9603143455818145,
+        "bottom_episode_exact_rate": 0.9333333333333333,
+        "bottom_episode_debounced_exact_rate": 1.0
+      },
+      "random_forest": {
+        "macro_f1": 0.9689781535276768,
+        "bottom_episode_exact_rate": 1.0,
+        "bottom_episode_debounced_exact_rate": 1.0
+      },
+      "calibrated_threshold": {
+        "macro_f1": 0.8796004922028908,
+        "bottom_episode_exact_rate": 1.0,
+        "bottom_episode_debounced_exact_rate": 0.9833333333333333
+      }
+    },
+    "0.005": {
+      "logistic_regression": {
+        "macro_f1": 0.9132659820810083,
+        "bottom_episode_exact_rate": 0.6833333333333333,
+        "bottom_episode_debounced_exact_rate": 0.9833333333333333
+      },
+      "logistic_regression_clean_only": {
+        "macro_f1": 0.10391320687837162,
+        "bottom_episode_exact_rate": 0.0,
+        "bottom_episode_debounced_exact_rate": 0.0
+      },
+      "random_forest": {
+        "macro_f1": 0.9106958522034351,
+        "bottom_episode_exact_rate": 0.6333333333333333,
+        "bottom_episode_debounced_exact_rate": 0.9666666666666667
+      },
+      "calibrated_threshold": {
+        "macro_f1": 0.8618251132524934,
+        "bottom_episode_exact_rate": 0.5666666666666667,
+        "bottom_episode_debounced_exact_rate": 0.9666666666666667
+      }
+    },
+    "0.01": {
+      "logistic_regression": {
+        "macro_f1": 0.8570149343690254,
+        "bottom_episode_exact_rate": 0.25,
+        "bottom_episode_debounced_exact_rate": 0.9333333333333333
+      },
+      "logistic_regression_clean_only": {
+        "macro_f1": 0.1010925594361781,
+        "bottom_episode_exact_rate": 0.0,
+        "bottom_episode_debounced_exact_rate": 0.0
+      },
+      "random_forest": {
+        "macro_f1": 0.8503193384007391,
+        "bottom_episode_exact_rate": 0.4,
+        "bottom_episode_debounced_exact_rate": 0.95
+      },
+      "calibrated_threshold": {
+        "macro_f1": 0.7802498488348858,
+        "bottom_episode_exact_rate": 0.08333333333333333,
+        "bottom_episode_debounced_exact_rate": 0.95
+      }
+    },
+    "0.02": {
+      "logistic_regression": {
+        "macro_f1": 0.7130316339323041,
+        "bottom_episode_exact_rate": 0.016666666666666666,
+        "bottom_episode_debounced_exact_rate": 0.9
+      },
+      "logistic_regression_clean_only": {
+        "macro_f1": 0.10032017075773746,
+        "bottom_episode_exact_rate": 0.0,
+        "bottom_episode_debounced_exact_rate": 0.0
+      },
+      "random_forest": {
+        "macro_f1": 0.7263942316241944,
+        "bottom_episode_exact_rate": 0.11666666666666667,
+        "bottom_episode_debounced_exact_rate": 0.8833333333333333
+      },
+      "calibrated_threshold": {
+        "macro_f1": 0.6262092450167922,
+        "bottom_episode_exact_rate": 0.016666666666666666,
+        "bottom_episode_debounced_exact_rate": 0.85
+      }
+    }
+  },
+  "test_by_motion_depth": {
+    "shallow_lt_0.80": {
+      "frames": 800,
+      "clips": 16,
+      "calibrated_threshold": 0.9019560615232793,
+      "logistic_regression": 0.9255276695455699,
+      "logistic_regression_clean_only": 0.9446873165385317,
+      "random_forest": 0.9573647582662363
+    },
+    "deep_gte_0.90": {
+      "frames": 1000,
+      "clips": 20,
+      "calibrated_threshold": 0.8446073370859979,
+      "logistic_regression": 0.9108115148184985,
+      "logistic_regression_clean_only": 0.9512346074774048,
+      "random_forest": 0.9649914811355905
+    }
+  },
+  "cross_dataset_knee_sanity_no_gt": {
+    "exercise_detection_squats": {
+      "frames": 4997,
+      "knee_mean_deg": 129.81886702686415,
+      "frac_below_app_bottom_105": 0.29917950770462276,
+      "frac_below_calibrated_bottom": 0.25435261156694017,
+      "frac_at_or_above_app_standing_155": 0.5127076245747448,
+      "bottom_episodes_file_order_app105": 50,
+      "bottom_episodes_file_order_calibrated": 56
+    },
+    "squat_pose_label0_correct_only": {
+      "frames": 7907,
+      "videos": 15,
+      "knee_mean_deg": 65.9412667408161,
+      "frac_below_app_bottom_105": 0.7315037308713798,
+      "frac_below_calibrated_bottom": 0.6202099405589984,
+      "frac_at_or_above_app_standing_155": 0.0017705830276969774,
+      "bottom_episodes_per_video_app105": {
+        "co1.mp4": 5,
+        "co10.mp4": 16,
+        "co11.mp4": 4,
+        "co12.mp4": 20,
+        "co13.mp4": 21,
+        "co14.mp4": 20,
+        "co15.mp4": 5,
+        "co2.mp4": 8,
+        "co3.mp4": 4,
+        "co4.mp4": 7,
+        "co5.mp4": 7,
+        "co6.mp4": 6,
+        "co7.mp4": 6,
+        "co8.mp4": 5,
+        "co9.mp4": 10
+      },
+      "bottom_episodes_per_video_calibrated": {
+        "co1.mp4": 6,
+        "co10.mp4": 10,
+        "co11.mp4": 4,
+        "co12.mp4": 27,
+        "co13.mp4": 11,
+        "co14.mp4": 12,
+        "co15.mp4": 6,
+        "co2.mp4": 7,
+        "co3.mp4": 4,
+        "co4.mp4": 6,
+        "co5.mp4": 6,
+        "co6.mp4": 9,
+        "co7.mp4": 6,
+        "co8.mp4": 6,
+        "co9.mp4": 6
+      }
+    },
+    "vhm_squat_test_for_reference": {
+      "knee2d_mean_deg": 101.59040127203635,
+      "frac_below_app_bottom_105": 0.5653333333333334,
+      "frac_at_or_above_app_standing_155": 0.0
+    }
+  },
+  "exercise_squat_gate_blocked_split_optimistic": {
+    "train_frames": 21725,
+    "test_frames": 9308,
+    "accuracy": 0.861731843575419,
+    "f1_squat": 0.2924683892248488,
+    "caveat": "single contiguous block per label, no video/person id; leakage of source/person likely"
+  }
+}
