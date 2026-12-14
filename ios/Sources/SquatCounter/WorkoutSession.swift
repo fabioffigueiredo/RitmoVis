@@ -159,6 +159,7 @@ private final class CaptureSessionBox: @unchecked Sendable {
     @Published private(set) var historyError: String?
     @Published private(set) var cameraWarning: String?
     @Published private(set) var startError: String?
+    @Published private(set) var analysisError: String?
     @Published private(set) var recordingNotice: String?
     @Published private(set) var isHistoricalReplay = false
     @Published private(set) var lockedPreviewAngle: CGFloat?
@@ -354,6 +355,7 @@ private final class CaptureSessionBox: @unchecked Sendable {
     func importVideo(_ item: PhotosPickerItem?) async {
         guard let item, let movie = try? await item.loadTransferable(type: SelectedVideo.self) else {
             phaseText = "Vídeo não disponível"
+            analysisError = phaseText
             return
         }
         analyzeVideo(at: movie.url)
@@ -362,6 +364,7 @@ private final class CaptureSessionBox: @unchecked Sendable {
     func testLicensedClip() {
         guard let url = Bundle.main.url(forResource: "pexels-8837118-1280w", withExtension: "mp4") else {
             phaseText = "Clipe de teste não incluído"
+            analysisError = phaseText
             return
         }
         analyzeVideo(at: url)
@@ -436,6 +439,7 @@ private final class CaptureSessionBox: @unchecked Sendable {
         stop()
         workoutSummary = nil
         replayURL = nil
+        analysisError = nil
         let id = token
         isAnalyzing = true
         phaseText = "Analisando vídeo antes da reprodução"
@@ -445,6 +449,7 @@ private final class CaptureSessionBox: @unchecked Sendable {
         } catch {
             isAnalyzing = false
             phaseText = error.localizedDescription
+            analysisError = phaseText
         }
     }
 
@@ -542,9 +547,11 @@ private final class CaptureSessionBox: @unchecked Sendable {
             guard !results.isEmpty else {
                 self.isAnalyzing = false
                 self.phaseText = errorMessage ?? "Nenhum quadro analisável"
+                self.analysisError = self.phaseText
                 return
             }
             self.videoResults = results
+            self.analysisError = nil
             self.isAnalyzing = false
             self.events = results.compactMap(\.event)
             self.metrics = results[results.count - 1].metrics

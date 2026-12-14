@@ -42,9 +42,15 @@ struct ContentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 introduction
+                if let error = session.analysisError {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote).foregroundStyle(.yellow)
+                        .accessibilityIdentifier("analysisError")
+                        .card()
+                }
                 if let summary = session.workoutSummary { resultCard(summary) }
-                setupCard
                 if let player = session.videoPlayer { replayCard(player) }
+                setupCard
                 diagnosticsCard
             }
             .padding(16)
@@ -170,6 +176,7 @@ struct ContentView: View {
                 ShareLink("Compartilhar vídeo original (sem contador)", item: url)
             }
         }
+        .accessibilityIdentifier("replayCard")
         .card()
     }
 
